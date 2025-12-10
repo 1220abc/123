@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VocaListen | 科学单词听写</title>
+    <style>
+        :root {
+            /* 淡雅绿色调色板 */
+            --primary-50: #f0f9f0;
+            --primary-100: #dcf0dc;
+            --primary-200: #b8e1b8;
+            --primary-300: #94d294;
+            --primary-400: #70c370;
+            --primary-500: #4cb44c;
+            --primary-600: #3d903d;
+            --primary-700: #2e6c2e;
+            --primary-800: #1f481f;
+            
+            /* 中性色 */
+            --neutral-50: #fafdfa;
+            --neutral-100: #f5f9f5;
+            --neutral-200: #ebf3eb;
+            --neutral-300: #e1ede1;
+            --neutral-400: #d7e7d7;
+            --neutral-500: #cde1cd;
+            
+            /* 功能色 */
+            --success: #4cb44c;
+            --error: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+            
+            /* 文字色 */
+            --text-primary: #1a3c1a;
+            --text-secondary: #4a6c4a;
+            --text-tertiary: #7a9c7a;
+            
+            /* 阴影 */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
+            
+            /* 圆角 */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            
+            /* 过渡 */
+            --transition-fast: 150ms ease;
+            --transition-base: 250ms ease;
+            --transition-slow: 350ms ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--neutral-50);
+            color: var(--text-primary);
+            line-height: 1.5;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        /* 侧边导航 */
+        .app-sidebar {
+            width: 240px;
+            background-color: white;
+            border-right: 1px solid var(--neutral-300);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            box-shadow: var(--shadow-sm);
+            z-index: 10;
+        }
+        
+        .app-logo {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid var(--neutral-200);
+            margin-bottom: 20px;
+        }
+        
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-600);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logo-text::before {
+            content: "🎧";
+            font-size: 20px;
+        }
+        
+        .logo-subtitle {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+        
+        .nav-section {
+            padding: 0 20px;
+            margin-bottom: 24px;
+        }
+        
+        .nav-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            color: var(--text-secondary);
+            transition: all var(--transition-base);
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover {
+            background-color: var(--neutral-100);
+            color: var(--primary-600);
+        }
+        
+        .nav-item.active {
+            background-color: var(--primary-50);
+            color: var(--primary-700);
+            font-weight: 500;
+        }
+        
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* 主内容区 */
+        .app-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .app-header {
+            background-color: white;
+            border-bottom: 1px solid var(--neutral-300);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .app-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+        
+        /* 卡片组件 */
+        .card {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 24px;
+            margin-bottom: 24px;
+            transition: box-shadow var(--transition-base);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .card-title::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            background-color: var(--primary-500);
+            border-radius: var(--radius-full);
+        }
+        
+        /* 按钮组件 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            border: none;
+            outline: none;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-500);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-600);
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--neutral-100);
+            color: var(--text-secondary);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--neutral-200);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-500);
+            border: 1px solid var(--primary-300);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary-50);
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        
+        /* 表单组件 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--neutral-300);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            transition: all var(--transition-base);
+            background-color: white;
+        }
+        
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(76, 180, 76, 0.1);
+        }
+        
+        .form-input.error {
+            border-color: var(--error);
+        }
+        
+        /* 单词卡片 */
+        .word-card {
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            background-color: var(--neutral-50);
+            border: 1px solid var(--neutral-300);
+            transition: all var(--transition-base);
+        }
+        
+        .word-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-300);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .word-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .word-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .word-phonetic {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+        
+        .word-meaning {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+        
+        .word-example {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            font-style: italic;
+            padding-left: 12px;
+            border-left: 2px solid var(--neutral-300);
+        }
+        
+        .play-button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--primary-50);
+            color: var(--primary-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            border: none;
+        }
+        
+        .play-button:hover {
+            background-color: var(--primary-100);
+            transform: scale(1.1);
+        }
+        
+        /* 网格布局 */
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        /* 听写界面 */
+        .dictation-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .dictation-display {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        
+        .dictation-word {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            min-height: 60px;
+        }
+        
+        .dictation-meaning {
+            font-size: 20px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            min-height: 30px;
+        }
+        
+        .dictation-input-container {
+            position: relative;
+            margin-bottom: 24px;
+        }
+        
+        .dictation-input {
+            width: 100%;
+            padding: 20px 24px;
+            font-size: 20px;
+            border: 2px solid var(--neutral-300);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            letter-spacing: 1px;
+            transition: all var(--transition-base);
+        }
+        
+        .dictation-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 4px rgba(76, 180, 76, 0.1);
+        }
+        
+        .dictation-input.correct {
+            border-color: var(--success);
+            background-color: rgba(76, 180, 76, 0.05);
+        }
+        
+        .dictation-input.incorrect {
+            border-color: var(--error);
+            background-color: rgba(231, 76, 60, 0.05);
+        }
+        
+        .feedback-container {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            background-color: var(--neutral-50);
+        }
+        
+        .feedback-correct {
+            color: var(--success);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 18px;
+        }
+        
+        .feedback-incorrect {
+            color: var(--error);
+        }
+        
+        .comparison-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 16px;
+        }
+        
+        .comparison-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .comparison-label {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+        }
+        
+        .comparison-text {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .comparison-text.user {
+            color: var(--error);
+        }
+        
+        .comparison-text.correct {
+            color: var(--success);
+        }
+        
+        .error-highlight {
+            position: relative;
+        }
+        
+        .error-highlight::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--error);
+        }
+        
+        /* 进度条 */
+        .progress-container {
+            margin-top: 40px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: var(--neutral-200);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-500);
+            border-radius: var(--radius-full);
+            transition: width var(--transition-slow) ease;
+        }
+        
+        /* 统计界面 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary-600);
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .grid-4 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .app-sidebar {
+                width: 200px;
+            }
+            
+            .grid-4, .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .app-sidebar {
+                width: 100%;
+                flex-direction: row;
+                padding: 12px 20px;
+                overflow-x: auto;
+            }
+            
+            .app-logo {
+                padding: 0 20px 0 0;
+                border-bottom: none;
+                border-right: 1px solid var(--neutral-200);
+                margin-bottom: 0;
+                margin-right: 20px;
+            }
+            
+            .nav-section {
+                padding: 0 20px 0 0;
+                margin-bottom: 0;
+                margin-right: 20px;
+                border-right: 1px solid var(--neutral-200);
+            }
+            
+            .nav-item {
+                margin-bottom: 0;
+            }
+            
+            .nav-title {
+                margin-bottom: 8px;
+            }
+            
+            .grid-4, .grid-3, .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .dictation-word {
+                font-size: 36px;
+            }
+            
+            .comparison-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .app-header {
+                padding: 12px 16px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .app-content {
+                padding: 16px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .dictation-display {
+                padding: 24px;
+            }
+            
+            .dictation-input {
+                padding: 16px;
+                font-size: 18px;
+            }
+        }
+        
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .fade-in {
+            animation: fadeIn var(--transition-base);
+        }
+        
+        .slide-in-right {
+            animation: slideInRight var(--transition-base);
+        }
+        
+        .pulse {
+            animation: pulse 1s ease infinite;
+        }
+        
+        /* 工具类 */
+        .hidden {
+            display: none !important;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .mb-0 {
+            margin-bottom: 0;
+        }
+        
+        .mt-4 {
+            margin-top: 16px;
+        }
+        
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+        
+        .mb-8 {
+            margin-bottom: 32px;
+        }
+        
+        .flex {
+            display: flex;
+        }
+        
+        .items-center {
+            align-items: center;
+        }
+        
+        .justify-between {
+            justify-content: space-between;
+        }
+        
+        .gap-4 {
+            gap: 16px;
+        }
+        
+        .gap-8 {
+            gap: 32px;
+        }
+        
+        .w-full {
+            width: 100%;
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background-color: var(--neutral-100);
+            border-radius: var(--radius-full);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--neutral-300);
+            border-radius: var(--radius-full);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: var(--neutral-400);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边导航 -->
+        <nav class="app-sidebar">
+            <div class="app-logo">
+                <div class="logo-text">VocaListen</div>
+                <div class="logo-subtitle">用科学方法，背高效单词</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">学习</div>
+                <div class="nav-item active" data-view="browse">
+                    <span class="nav-icon">📖</span>
+                    <span>单词浏览</span>
+                </div>
+                <div class="nav-item" data-view="dictation">
+                    <span class="nav-icon">✍️</span>
+                    <span>听写测试</span>
+                </div>
+                <div class="nav-item" data-view="review">
+                    <span class="nav-icon">📋</span>
+                    <span>错题回顾</span>
+                </div>
+                <div class="nav-item" data-view="stats">
+                    <span class="nav-icon">📊</span>
+                    <span>学习统计</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">词库</div>
+                <div class="nav-item" data-view="import">
+                    <span class="nav-icon">📥</span>
+                    <span>导入词库</span>
+                </div>
+                <div class="nav-item" data-view="manage">
+                    <span class="nav-icon">🗂️</span>
+                    <span>词库管理</span>
+                </div>
+            </div>
+            
+            <div class="nav-section" style="margin-top: auto;">
+                <div class="nav-title">设置</div>
+                <div class="nav-item" data-view="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span>系统设置</span>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- 主内容区 -->
+        <main class="app-main">
+            <header class="app-header">
+                <h1 class="header-title" id="view-title">单词浏览</h1>
+                <div class="header-controls">
+                    <button class="btn btn-outline btn-sm" id="export-data">导出数据</button>
+                    <button class="btn btn-secondary btn-sm" id="reset-data">重置</button>
+                </div>
+            </header>
+            
+            <div class="app-content">
+                <!-- 单词浏览界面 -->
+                <div id="browse-view" class="view-content">
+                    <div class="card">
+                        <h2 class="card-title">我的单词库</h2>
+                        <div class="form-group">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <label class="form-label">当前词库：<span id="current-wordbook-name">默认词库</span></label>
+                                    <div class="text-tertiary" style="font-size: 14px;">
+                                        共 <span id="word-count">0</span> 个单词
+                                    </div>
+                                </div>
+                                <div class="flex gap-4">
+                                    <select class="form-select" id="filter-type" style="width: auto;">
+                                        <option value="all">全部单词</option>
+                                        <option value="mastered">已掌握</option>
+                                        <option value="unmastered">未掌握</option>
+                                        <option value="recent">最近学习</option>
+                                    </select>
+                                    <button class="btn btn-outline" id="play-all">播放全部</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="word-list" class="grid grid-3"></div>
+                    </div>
+                </div>
+                
+                <!-- 听写测试界面 -->
+                <div id="dictation-view" class="view-content hidden">
+                    <div class="dictation-container">
+                        <div class="card mb-8">
+                            <h2 class="card-title">听写设置</h2>
+                            <div class="grid grid-3 gap-8">
+                                <div class="form-group">
+                                    <label class="form-label">朗读设置</label>
+                                    <select class="form-select" id="repeat-count">
+                                        <option value="1">朗读1遍</option>
+                                        <option value="2" selected>朗读2遍</option>
+                                        <option value="3">朗读3遍</option>
+                                        <option value="5">朗读5遍</option>
+                                        <option value="custom">自定义</option>
+                                    </select>
+                                    <input type="number" id="custom-repeat" class="form-input mt-4 hidden" placeholder="输入朗读遍数" min="1" max="10" value="2">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">发音选择</label>
+                                    <select class="form-select" id="pronunciation">
+                                        <option value="en-GB">英式发音</option>
+                                        <option value="en-US">美式发音</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">听写模式</label>
+                                    <select class="form-select" id="dictation-mode">
+                                        <option value="word-only">仅显示单词</option>
+                                        <option value="word-meaning">显示单词和释义</option>
+                                        <option value="meaning-only">仅显示释义</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">选择词库</label>
+                                <select class="form-select" id="dictation-wordbook">
+                                    <option value="default">默认词库</option>
+                                </select>
+                            </div>
+                            
+                            <div class="flex gap-4">
+                                <button class="btn btn-primary" id="start-dictation">开始听写</button>
+                                <button class="btn btn-outline" id="pause-dictation" disabled>暂停</button>
+                            </div>
+                        </div>
+                        
+                        <div id="dictation-test" class="hidden">
+                            <div class="dictation-display">
+                                <div class="dictation-word" id="current-dictation-word"></div>
+                                <div class="dictation-meaning" id="current-dictation-meaning"></div>
+                                
+                                <div class="dictation-input-container">
+                                    <input type="text" class="dictation-input" id="dictation-input" placeholder="输入您听到的单词" autocomplete="off" autofocus>
+                                </div>
+                                
+                                <div class="feedback-container hidden" id="feedback-container"></div>
+                                
+                                <div class="flex items-center justify-center gap-4 mt-4">
+                                    <button class="play-button" id="repeat-word">
+                                        🔊
+                                    </button>
+                                    <button class="btn btn-outline" id="skip-word">跳过</button>
+                                </div>
+                            </div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-header">
+                                    <span>进度</span>
+                                    <span id="progress-text">0/0</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 错题回顾界面 -->
+                <div id="review-view" class="view-content hidden">
+                    <div class="card mb-8">
+                        <h2 class="card-title">错题本</h2>
+                        <p class="text-tertiary mb-8">这里列出了您在学习过程中拼写错误的单词，建议定期复习巩固。</p>
+                        
+                        <div class="flex items-center justify-between mb-8">
+                            <div>
+                                共 <span id="error-count">0</span> 个错词
+                            </div>
+                            <div class="flex gap-4">
+                                <button class="btn btn-outline" id="clear-errors">清空错题本</button>
+                                <button class="btn btn-primary" id="practice-errors">练习错词</button>
+                            </div>
+                        </div>
+                        
+                        <div id="error-list" class="grid grid-2"></div>
+                    </div>
+                </div>
+                
+                <!-- 学习统计界面 -->
+                <div id="stats-view" class="view-content hidden">
+                    <div class="card mb-8">
+                        <h2 class="card-title">学习概览</h2>
+                        
+                        <div class="stats-grid mb-8">
+                            <div class="stat-card">
+                                <div class="stat-value" id="total-studied">0</div>
+                                <div class="stat-label">已学习单词</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="accuracy-rate">0%</div>
+                                <div class="stat-label">平均正确率</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="session-count">0</div>
+                                <div class="stat-label">学习次数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="mastered-count">0</div>
+                                <div class="stat-label">已掌握单词</div>
+                            </div>
+                        </div>
+                        
+                        <h3 class="card-title">近期学习记录</h3>
+                        <div id="recent-sessions">
+                            <p class="text-tertiary text-center">暂无学习记录</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 导入词库界面 -->
+                <div id="import-view" class="view-content hidden">
+                    <div class="card mb-8">
+                        <h2 class="card-title">导入词库</h2>
+                        <p class="text-tertiary mb-8">支持导入 TXT、CSV 和 JSON 格式的词库文件。您也可以使用默认词库开始学习。</p>
+                        
+                        <div class="grid grid-2 gap-8">
+                            <div>
+                                <h3 class="mb-4" style="font-weight: 600; color: var(--text-primary);">文件导入</h3>
+                                <div class="form-group">
+                                    <label class="form-label">选择文件</label>
+                                    <input type="file" id="wordbook-file" class="form-input" accept=".txt,.csv,.json">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">词库名称</label>
+                                    <input type="text" id="wordbook-name" class="form-input" placeholder="请输入词库名称" value="我的词库">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">文件格式说明</label>
+                                    <div style="font-size: 14px; color: var(--text-tertiary);">
+                                        <p>TXT格式：每行一个单词，或"单词,音标,释义,例句"格式</p>
+                                        <p>CSV格式：使用逗号分隔的单词数据</p>
+                                        <p>JSON格式：包含单词对象的数组</p>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-primary" id="import-wordbook">导入词库</button>
+                            </div>
+                            
+                            <div>
+                                <h3 class="mb-4" style="font-weight: 600; color: var(--text-primary);">快速开始</h3>
+                                <div class="form-group">
+                                    <label class="form-label">使用默认词库</label>
+                                    <p class="text-tertiary" style="font-size: 14px; margin-top: 4px;">
+                                        包含 50 个常用英语单词，适合快速体验
+                                    </p>
+                                    <button class="btn btn-outline mt-4" id="load-default">加载默认词库</button>
+                                </div>
+                                
+                                <div class="form-group mt-8">
+                                    <label class="form-label">手动添加单词</label>
+                                    <textarea id="manual-words" class="form-input" rows="4" placeholder="每行输入一个单词，或使用格式：单词,音标,释义,例句"></textarea>
+                                    <button class="btn btn-outline mt-4" id="add-manual">添加到词库</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="card-title">已导入词库</h2>
+                        <div id="wordbook-list" class="grid grid-2"></div>
+                    </div>
+                </div>
+                
+                <!-- 词库管理界面 -->
+                <div id="manage-view" class="view-content hidden">
+                    <div class="card">
+                        <h2 class="card-title">词库管理</h2>
+                        <p class="text-tertiary mb-8">管理您的所有词库，可以编辑、删除或导出词库。</p>
+                        
+                        <div id="manage-wordbook-list" class="grid grid-2"></div>
+                    </div>
+                </div>
+                
+                <!-- 系统设置界面 -->
+                <div id="settings-view" class="view-content hidden">
+                    <div class="card">
+                        <h2 class="card-title">系统设置</h2>
+                        
+                        <div class="grid grid-2 gap-8">
+                            <div>
+                                <h3 class="mb-4" style="font-weight: 600; color: var(--text-primary);">发音设置</h3>
+                                <div class="form-group">
+                                    <label class="form-label">默认发音</label>
+                                    <select class="form-select" id="default-pronunciation">
+                                        <option value="en-GB">英式发音</option>
+                                        <option value="en-US">美式发音</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">语速</label>
+                                    <select class="form-select" id="speech-rate">
+                                        <option value="0.8">慢速</option>
+                                        <option value="1" selected>正常</option>
+                                        <option value="1.2">快速</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h3 class="mb-4" style="font-weight: 600; color: var(--text-primary);">学习设置</h3>
+                                <div class="form-group">
+                                    <label class="form-label">每轮听写单词数</label>
+                                    <input type="number" class="form-input" id="words-per-session" min="5" max="100" value="20">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">自动保存间隔</label>
+                                    <select class="form-select" id="auto-save">
+                                        <option value="1">每次操作后</option>
+                                        <option value="5" selected>每5分钟</option>
+                                        <option value="10">每10分钟</option>
+                                        <option value="30">每30分钟</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mt-8">
+                            <h3 class="mb-4" style="font-weight: 600; color: var(--text-primary);">快捷键</h3>
+                            <div style="font-size: 14px; color: var(--text-tertiary);">
+                                <p>回车键：提交答案 / 开始听写</p>
+                                <p>空格键：重复朗读当前单词</p>
+                                <p>Tab键：切换听写模式</p>
+                                <p>Esc键：退出当前听写</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-4 mt-8">
+                            <button class="btn btn-primary" id="save-settings">保存设置</button>
+                            <button class="btn btn-outline" id="reset-settings">恢复默认</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 应用状态管理
+        const AppState = {
+            currentView: 'browse',
+            wordbooks: {},
+            currentWordbook: 'default',
+            dictationSettings: {
+                repeatCount: 2,
+                pronunciation: 'en-GB',
+                mode: 'word-only',
+                wordbook: 'default'
+            },
+            studyStats: {
+                totalWords: 0,
+                masteredWords: 0,
+                errorWords: 0,
+                accuracyRate: 0,
+                sessionCount: 0,
+                recentSessions: []
+            },
+            errors: [],
+            isDictationActive: false,
+            currentDictationIndex: 0,
+            dictationWords: []
+        };
+
+        // 默认词库数据
+        const defaultWordbook = {
+            name: '默认词库',
+            words: [
+                { word: 'phenomenon', phonetic: '/fəˈnɒmɪnən/', meaning: '现象', example: 'This natural phenomenon occurs every year.', mastered: false },
+                { word: 'sustainable', phonetic: '/səˈsteɪnəbl/', meaning: '可持续的', example: 'We need sustainable energy sources.', mastered: false },
+                { word: 'environment', phonetic: '/ɪnˈvaɪrənmənt/', meaning: '环境', example: 'Protect the environment for future generations.', mastered: false },
+                { word: 'technology', phonetic: '/tekˈnɒlədʒi/', meaning: '技术', example: 'Modern technology changes rapidly.', mastered: false },
+                { word: 'education', phonetic: '/ˌedʒʊˈkeɪʃən/', meaning: '教育', example: 'Education is important for personal development.', mastered: false },
+                { word: 'government', phonetic: '/ˈɡʌvənmənt/', meaning: '政府', example: 'The government announced new policies.', mastered: false },
+                { word: 'population', phonetic: '/ˌpɒpjuˈleɪʃən/', meaning: '人口', example: 'The population is growing steadily.', mastered: false },
+                { word: 'development', phonetic: '/dɪˈveləpmənt/', meaning: '发展', example: 'Economic development is crucial.', mastered: false },
+                { word: 'information', phonetic: '/ˌɪnfəˈmeɪʃn/', meaning: '信息', example: 'We live in the information age.', mastered: false },
+                { word: 'communication', phonetic: '/kəˌmjuːnɪˈkeɪʃn/', meaning: '沟通', example: 'Effective communication is key.', mastered: false }
+            ]
+        };
+
+        // 初始化应用
+        function initApp() {
+            loadFromLocalStorage();
+            setupEventListeners();
+            renderCurrentView();
+            updateStats();
+        }
+
+        // 本地存储
+        function saveToLocalStorage() {
+            const data = {
+                wordbooks: AppState.wordbooks,
+                currentWordbook: AppState.currentWordbook,
+                dictationSettings: AppState.dictationSettings,
+                studyStats: AppState.studyStats,
+                errors: AppState.errors
+            };
+            localStorage.setItem('vocabListenData', JSON.stringify(data));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('vocabListenData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                AppState.wordbooks = data.wordbooks || {};
+                AppState.currentWordbook = data.currentWordbook || 'default';
+                AppState.dictationSettings = data.dictationSettings || AppState.dictationSettings;
+                AppState.studyStats = data.studyStats || AppState.studyStats;
+                AppState.errors = data.errors || [];
+                
+                // 确保默认词库存在
+                if (!AppState.wordbooks['default']) {
+                    AppState.wordbooks['default'] = defaultWordbook;
+                }
+            } else {
+                // 首次使用，加载默认词库
+                AppState.wordbooks['default'] = defaultWordbook;
+            }
+            
+            updateWordbookSelects();
+        }
+
+        // 视图渲染
+        function renderCurrentView() {
+            // 更新标题
+            const titles = {
+                'browse': '单词浏览',
+                'dictation': '听写测试',
+                'review': '错题回顾',
+                'stats': '学习统计',
+                'import': '导入词库',
+                'manage': '词库管理',
+                'settings': '系统设置'
+            };
+            document.getElementById('view-title').textContent = titles[AppState.currentView] || '单词浏览';
+            
+            // 隐藏所有视图
+            document.querySelectorAll('.view-content').forEach(view => {
+                view.classList.add('hidden');
+            });
+            
+            // 显示当前视图
+            document.getElementById(`${AppState.currentView}-view`).classList.remove('hidden');
+            
+            // 更新导航状态
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.view === AppState.currentView) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // 渲染具体视图内容
+            switch (AppState.currentView) {
+                case 'browse':
+                    renderBrowseView();
+                    break;
+                case 'dictation':
+                    renderDictationView();
+                    break;
+                case 'review':
+                    renderReviewView();
+                    break;
+                case 'stats':
+                    renderStatsView();
+                    break;
+                case 'import':
+                    renderImportView();
+                    break;
+                case 'manage':
+                    renderManageView();
+                    break;
+                case 'settings':
+                    renderSettingsView();
+                    break;
+            }
+        }
+
+        function renderBrowseView() {
+            const wordbook = AppState.wordbooks[AppState.currentWordbook];
+            if (!wordbook) return;
+            
+            document.getElementById('current-wordbook-name').textContent = wordbook.name;
+            document.getElementById('word-count').textContent = wordbook.words.length;
+            
+            const wordList = document.getElementById('word-list');
+            wordList.innerHTML = '';
+            
+            wordbook.words.forEach((word, index) => {
+                const card = document.createElement('div');
+                card.className = 'word-card fade-in';
+                card.style.animationDelay = `${index * 0.05}s`;
+                
+                card.innerHTML = `
+                    <div class="word-header">
+                        <div>
+                            <div class="word-text">${word.word}</div>
+                            <div class="word-phonetic">${word.phonetic}</div>
+                        </div>
+                        <button class="play-button" data-word="${word.word}">
+                            🔊
+                        </button>
+                    </div>
+                    <div class="word-meaning">${word.meaning}</div>
+                    <div class="word-example">${word.example}</div>
+                `;
+                
+                // 添加播放事件
+                card.querySelector('.play-button').addEventListener('click', function() {
+                    speakWord(this.dataset.word);
+                });
+                
+                wordList.appendChild(card);
+            });
+        }
+
+        function renderDictationView() {
+            // 设置已保存的值
+            document.getElementById('repeat-count').value = AppState.dictationSettings.repeatCount;
+            document.getElementById('pronunciation').value = AppState.dictationSettings.pronunciation;
+            document.getElementById('dictation-mode').value = AppState.dictationSettings.mode;
+            document.getElementById('dictation-wordbook').value = AppState.dictationSettings.wordbook;
+            
+            if (AppState.dictationSettings.repeatCount === 'custom') {
+                document.getElementById('custom-repeat').classList.remove('hidden');
+            }
+        }
+
+        function renderReviewView() {
+            document.getElementById('error-count').textContent = AppState.errors.length;
+            
+            const errorList = document.getElementById('error-list');
+            errorList.innerHTML = '';
+            
+            if (AppState.errors.length === 0) {
+                errorList.innerHTML = `
+                    <div class="text-center" style="grid-column: 1 / -1; padding: 40px;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📝</div>
+                        <h3 style="font-weight: 600; margin-bottom: 8px;">暂无错题</h3>
+                        <p class="text-tertiary">继续学习，系统会自动记录您的错题</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            AppState.errors.forEach((error, index) => {
+                const card = document.createElement('div');
+                card.className = 'word-card fade-in';
+                card.style.animationDelay = `${index * 0.05}s`;
+                
+                card.innerHTML = `
+                    <div class="word-header">
+                        <div>
+                            <div class="word-text">${error.word}</div>
+                            <div class="word-phonetic">${error.phonetic}</div>
+                        </div>
+                        <div>
+                            <span style="font-size: 12px; color: var(--error);">错误次数: ${error.count || 1}</span>
+                        </div>
+                    </div>
+                    <div class="word-meaning">${error.meaning}</div>
+                    <div class="mb-4">
+                        <div style="font-size: 13px; color: var(--text-tertiary); margin-bottom: 4px;">您的拼写</div>
+                        <div style="font-size: 16px; color: var(--error);">${error.userInput}</div>
+                    </div>
+                    <div class="flex gap-4">
+                        <button class="btn btn-outline btn-sm" data-word="${error.word}">练习</button>
+                        <button class="btn btn-outline btn-sm" data-word="${error.word}">标记掌握</button>
+                    </div>
+                `;
+                
+                errorList.appendChild(card);
+            });
+        }
+
+        function renderStatsView() {
+            const stats = AppState.studyStats;
+            
+            document.getElementById('total-studied').textContent = stats.totalWords;
+            document.getElementById('accuracy-rate').textContent = `${stats.accuracyRate}%`;
+            document.getElementById('session-count').textContent = stats.sessionCount;
+            document.getElementById('mastered-count').textContent = stats.masteredWords;
+            
+            const recentSessions = document.getElementById('recent-sessions');
+            if (stats.recentSessions.length === 0) {
+                recentSessions.innerHTML = '<p class="text-tertiary text-center">暂无学习记录</p>';
+            } else {
+                let html = '<div class="grid grid-2 gap-4">';
+                stats.recentSessions.slice(0, 6).forEach(session => {
+                    html += `
+                        <div class="word-card">
+                            <div style="font-weight: 600; margin-bottom: 8px;">${session.date}</div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-tertiary);">正确率</span>
+                                <span style="font-weight: 600; color: var(--primary-500);">${session.accuracy}%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+                                <span style="color: var(--text-tertiary);">单词数</span>
+                                <span>${session.wordCount}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                recentSessions.innerHTML = html;
+            }
+        }
+
+        function renderImportView() {
+            const wordbookList = document.getElementById('wordbook-list');
+            wordbookList.innerHTML = '';
+            
+            Object.keys(AppState.wordbooks).forEach(key => {
+                const wordbook = AppState.wordbooks[key];
+                const card = document.createElement('div');
+                card.className = 'word-card';
+                
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 4px;">${wordbook.name}</div>
+                            <div style="font-size: 14px; color: var(--text-tertiary);">${wordbook.words.length} 个单词</div>
+                        </div>
+                        <button class="btn btn-outline btn-sm" data-wordbook="${key}">选择</button>
+                    </div>
+                `;
+                
+                card.querySelector('button').addEventListener('click', function() {
+                    AppState.currentWordbook = this.dataset.wordbook;
+                    saveToLocalStorage();
+                    switchView('browse');
+                });
+                
+                wordbookList.appendChild(card);
+            });
+        }
+
+        function renderManageView() {
+            const wordbookList = document.getElementById('manage-wordbook-list');
+            wordbookList.innerHTML = '';
+            
+            Object.keys(AppState.wordbooks).forEach(key => {
+                const wordbook = AppState.wordbooks[key];
+                const card = document.createElement('div');
+                card.className = 'word-card';
+                
+                const isDefault = key === 'default';
+                
+                card.innerHTML = `
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 4px;">${wordbook.name}</div>
+                                <div style="font-size: 14px; color: var(--text-tertiary);">${wordbook.words.length} 个单词</div>
+                            </div>
+                            ${isDefault ? '<span style="font-size: 12px; color: var(--text-tertiary);">默认</span>' : ''}
+                        </div>
+                        <div class="flex gap-4">
+                            <button class="btn btn-outline btn-sm" data-wordbook="${key}">编辑</button>
+                            <button class="btn btn-outline btn-sm" data-wordbook="${key}">导出</button>
+                            ${!isDefault ? `<button class="btn btn-outline btn-sm" data-wordbook="${key}" style="color: var(--error);">删除</button>` : ''}
+                        </div>
+                    </div>
+                `;
+                
+                wordbookList.appendChild(card);
+            });
+        }
+
+        function renderSettingsView() {
+            // 设置已保存的值
+            document.getElementById('default-pronunciation').value = AppState.dictationSettings.pronunciation;
+        }
+
+        // 听写功能
+        function startDictation() {
+            const wordbookKey = document.getElementById('dictation-wordbook').value;
+            const wordbook = AppState.wordbooks[wordbookKey];
+            
+            if (!wordbook || wordbook.words.length === 0) {
+                alert('请先导入词库！');
+                return;
+            }
+            
+            // 保存设置
+            AppState.dictationSettings.repeatCount = document.getElementById('repeat-count').value;
+            AppState.dictationSettings.pronunciation = document.getElementById('pronunciation').value;
+            AppState.dictationSettings.mode = document.getElementById('dictation-mode').value;
+            AppState.dictationSettings.wordbook = wordbookKey;
+            
+            // 准备听写单词
+            AppState.dictationWords = [...wordbook.words];
+            shuffleArray(AppState.dictationWords);
+            
+            // 限制单词数量
+            const wordsPerSession = parseInt(document.getElementById('words-per-session').value) || 20;
+            AppState.dictationWords = AppState.dictationWords.slice(0, wordsPerSession);
+            
+            AppState.currentDictationIndex = 0;
+            AppState.isDictationActive = true;
+            
+            // 更新界面
+            document.getElementById('dictation-test').classList.remove('hidden');
+            document.getElementById('start-dictation').disabled = true;
+            document.getElementById('pause-dictation').disabled = false;
+            
+            showNextWord();
+        }
+
+        function showNextWord() {
+            if (AppState.currentDictationIndex >= AppState.dictationWords.length) {
+                endDictation();
+                return;
+            }
+            
+            const word = AppState.dictationWords[AppState.currentDictationIndex];
+            const mode = AppState.dictationSettings.mode;
+            
+            // 清空反馈
+            document.getElementById('feedback-container').classList.add('hidden');
+            document.getElementById('feedback-container').innerHTML = '';
+            
+            // 清空输入
+            const input = document.getElementById('dictation-input');
+            input.value = '';
+            input.className = 'dictation-input';
+            input.focus();
+            
+            // 根据模式显示内容
+            const wordElement = document.getElementById('current-dictation-word');
+            const meaningElement = document.getElementById('current-dictation-meaning');
+            
+            if (mode === 'word-only') {
+                wordElement.textContent = word.word;
+                meaningElement.textContent = '';
+            } else if (mode === 'word-meaning') {
+                wordElement.textContent = word.word;
+                meaningElement.textContent = word.meaning;
+            } else if (mode === 'meaning-only') {
+                wordElement.textContent = '';
+                meaningElement.textContent = word.meaning;
+            }
+            
+            // 更新进度
+            updateProgress();
+            
+            // 自动朗读
+            setTimeout(() => {
+                speakCurrentWord();
+            }, 500);
+        }
+
+        function speakCurrentWord() {
+            if (!AppState.isDictationActive) return;
+            
+            const word = AppState.dictationWords[AppState.currentDictationIndex].word;
+            const repeatCount = AppState.dictationSettings.repeatCount === 'custom' 
+                ? parseInt(document.getElementById('custom-repeat').value) || 2
+                : parseInt(AppState.dictationSettings.repeatCount);
+            
+            // 清除之前的语音
+            speechSynthesis.cancel();
+            
+            // 创建语音实例
+            for (let i = 0; i < repeatCount; i++) {
+                setTimeout(() => {
+                    if (AppState.isDictationActive) {
+                        speakWord(word);
+                    }
+                }, i * 1500); // 1.5秒间隔
+            }
+        }
+
+        function checkAnswer() {
+            if (!AppState.isDictationActive) return;
+            
+            const input = document.getElementById('dictation-input');
+            const userInput = input.value.trim().toLowerCase();
+            const currentWord = AppState.dictationWords[AppState.currentDictationIndex];
+            const correctWord = currentWord.word.toLowerCase();
+            
+            const isCorrect = userInput === correctWord;
+            const feedbackContainer = document.getElementById('feedback-container');
+            
+            if (isCorrect) {
+                // 正确
+                input.classList.add('correct');
+                feedbackContainer.innerHTML = `
+                    <div class="feedback-correct">
+                        <span>✓</span>
+                        <span>正确！</span>
+                    </div>
+                `;
+                
+                // 标记为已掌握
+                markWordAsMastered(currentWord.word);
+            } else {
+                // 错误
+                input.classList.add('incorrect');
+                
+                // 高亮错误部分
+                let highlightedUserInput = '';
+                for (let i = 0; i < Math.max(userInput.length, correctWord.length); i++) {
+                    const userChar = userInput[i] || '';
+                    const correctChar = correctWord[i] || '';
+                    
+                    if (userChar === correctChar) {
+                        highlightedUserInput += userChar;
+                    } else {
+                        highlightedUserInput += `<span class="error-highlight">${userChar || ' '}</span>`;
+                    }
+                }
+                
+                feedbackContainer.innerHTML = `
+                    <div class="feedback-incorrect">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                            <span>✗</span>
+                            <span>不正确</span>
+                        </div>
+                        <div class="comparison-container">
+                            <div class="comparison-item">
+                                <div class="comparison-label">你的拼写</div>
+                                <div class="comparison-text user">${highlightedUserInput}</div>
+                            </div>
+                            <div class="comparison-item">
+                                <div class="comparison-label">正确拼写</div>
+                                <div class="comparison-text correct">${currentWord.word}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加到错题本
+                addToErrorList(currentWord, userInput);
+            }
+            
+            feedbackContainer.classList.remove('hidden');
+            
+            // 更新统计
+            updateStats();
+            
+            // 显示下一个单词
+            setTimeout(() => {
+                AppState.currentDictationIndex++;
+                showNextWord();
+            }, 2000);
+        }
+
+        function endDictation() {
+            AppState.isDictationActive = false;
+            
+            // 记录本次学习
+            const sessionData = {
+                date: new Date().toLocaleDateString('zh-CN'),
+                wordCount: AppState.dictationWords.length,
+                accuracy: Math.round((AppState.dictationWords.length - AppState.errors.length) / AppState.dictationWords.length * 100)
+            };
+            
+            AppState.studyStats.recentSessions.unshift(sessionData);
+            if (AppState.studyStats.recentSessions.length > 10) {
+                AppState.studyStats.recentSessions.pop();
+            }
+            
+            AppState.studyStats.sessionCount++;
+            
+            // 更新界面
+            document.getElementById('dictation-test').classList.add('hidden');
+            document.getElementById('start-dictation').disabled = false;
+            document.getElementById('pause-dictation').disabled = true;
+            
+            // 保存数据
+            saveToLocalStorage();
+            
+            // 显示统计
+            switchView('stats');
+        }
+
+        // 工具函数
+        function speakWord(word) {
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = AppState.dictationSettings.pronunciation;
+            utterance.rate = parseFloat(document.getElementById('speech-rate').value) || 1;
+            speechSynthesis.speak(utterance);
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function markWordAsMastered(word) {
+            const wordbook = AppState.wordbooks[AppState.currentWordbook];
+            if (!wordbook) return;
+            
+            const wordObj = wordbook.words.find(w => w.word === word);
+            if (wordObj) {
+                wordObj.mastered = true;
+            }
+        }
+
+        function addToErrorList(word, userInput) {
+            const existingError = AppState.errors.find(e => e.word === word.word);
+            
+            if (existingError) {
+                existingError.count = (existingError.count || 1) + 1;
+            } else {
+                AppState.errors.push({
+                    word: word.word,
+                    phonetic: word.phonetic,
+                    meaning: word.meaning,
+                    example: word.example,
+                    userInput: userInput,
+                    count: 1
+                });
+            }
+        }
+
+        function updateStats() {
+            const wordbook = AppState.wordbooks[AppState.currentWordbook];
+            if (!wordbook) return;
+            
+            const totalWords = wordbook.words.length;
+            const masteredWords = wordbook.words.filter(w => w.mastered).length;
+            
+            AppState.studyStats.totalWords = totalWords;
+            AppState.studyStats.masteredWords = masteredWords;
+            AppState.studyStats.errorWords = AppState.errors.length;
+            
+            // 计算正确率
+            if (AppState.studyStats.sessionCount > 0) {
+                const recentAccuracy = AppState.studyStats.recentSessions.reduce((sum, session) => sum + session.accuracy, 0) / AppState.studyStats.recentSessions.length;
+                AppState.studyStats.accuracyRate = Math.round(recentAccuracy);
+            }
+            
+            // 更新显示
+            if (AppState.currentView === 'stats') {
+                renderStatsView();
+            }
+        }
+
+        function updateProgress() {
+            const progress = (AppState.currentDictationIndex / AppState.dictationWords.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = 
+                `${AppState.currentDictationIndex + 1}/${AppState.dictationWords.length}`;
+        }
+
+        function updateWordbookSelects() {
+            const selects = document.querySelectorAll('select[id$="wordbook"]');
+            selects.forEach(select => {
+                select.innerHTML = '';
+                Object.keys(AppState.wordbooks).forEach(key => {
+                    const option = document.createElement('option');
+                    option.value = key;
+                    option.textContent = AppState.wordbooks[key].name;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function switchView(viewName) {
+            AppState.currentView = viewName;
+            renderCurrentView();
+        }
+
+        // 事件监听
+        function setupEventListeners() {
+            // 导航点击
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    switchView(this.dataset.view);
+                });
+            });
+            
+            // 开始听写
+            document.getElementById('start-dictation').addEventListener('click', startDictation);
+            
+            // 暂停听写
+            document.getElementById('pause-dictation').addEventListener('click', function() {
+                AppState.isDictationActive = !AppState.isDictationActive;
+                this.textContent = AppState.isDictationActive ? '暂停' : '继续';
+                
+                if (AppState.isDictationActive) {
+                    speakCurrentWord();
+                } else {
+                    speechSynthesis.cancel();
+                }
+            });
+            
+            // 重复朗读
+            document.getElementById('repeat-word').addEventListener('click', speakCurrentWord);
+            
+            // 跳过单词
+            document.getElementById('skip-word').addEventListener('click', function() {
+                AppState.currentDictationIndex++;
+                showNextWord();
+            });
+            
+            // 输入框回车提交
+            document.getElementById('dictation-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+            
+            // 朗读设置变化
+            document.getElementById('repeat-count').addEventListener('change', function() {
+                const customInput = document.getElementById('custom-repeat');
+                if (this.value === 'custom') {
+                    customInput.classList.remove('hidden');
+                } else {
+                    customInput.classList.add('hidden');
+                }
+            });
+            
+            // 播放全部单词
+            document.getElementById('play-all').addEventListener('click', function() {
+                const wordbook = AppState.wordbooks[AppState.currentWordbook];
+                if (!wordbook) return;
+                
+                wordbook.words.forEach((word, index) => {
+                    setTimeout(() => {
+                        speakWord(word.word);
+                    }, index * 2000);
+                });
+            });
+            
+            // 导入词库
+            document.getElementById('import-wordbook').addEventListener('click', function() {
+                const fileInput = document.getElementById('wordbook-file');
+                const nameInput = document.getElementById('wordbook-name');
+                
+                if (!fileInput.files[0]) {
+                    alert('请选择要导入的文件');
+                    return;
+                }
+                
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const content = e.target.result;
+                        const words = [];
+                        
+                        if (file.name.endsWith('.txt')) {
+                            const lines = content.split('\n');
+                            lines.forEach(line => {
+                                const trimmed = line.trim();
+                                if (trimmed) {
+                                    if (trimmed.includes(',')) {
+                                        const parts = trimmed.split(',');
+                                        words.push({
+                                            word: parts[0].trim(),
+                                            phonetic: parts[1]?.trim() || '',
+                                            meaning: parts[2]?.trim() || '',
+                                            example: parts[3]?.trim() || '',
+                                            mastered: false
+                                        });
+                                    } else {
+                                        words.push({
+                                            word: trimmed,
+                                            phonetic: '',
+                                            meaning: '',
+                                            example: '',
+                                            mastered: false
+                                        });
+                                    }
+                                }
+                            });
+                        } else if (file.name.endsWith('.json')) {
+                            const parsed = JSON.parse(content);
+                            if (Array.isArray(parsed)) {
+                                parsed.forEach(item => {
+                                    words.push({
+                                        word: item.word || '',
+                                        phonetic: item.phonetic || '',
+                                        meaning: item.meaning || '',
+                                        example: item.example || '',
+                                        mastered: false
+                                    });
+                                });
+                            }
+                        }
+                        
+                        if (words.length > 0) {
+                            const wordbookName = nameInput.value || file.name.replace(/\.[^/.]+$/, "");
+                            AppState.wordbooks[wordbookName] = {
+                                name: wordbookName,
+                                words: words
+                            };
+                            
+                            AppState.currentWordbook = wordbookName;
+                            updateWordbookSelects();
+                            saveToLocalStorage();
+                            switchView('browse');
+                            
+                            alert(`成功导入 ${words.length} 个单词`);
+                        } else {
+                            alert('未找到有效的单词数据');
+                        }
+                    } catch (error) {
+                        alert('导入失败：' + error.message);
+                    }
+                };
+                
+                reader.readAsText(file);
+            });
+            
+            // 加载默认词库
+            document.getElementById('load-default').addEventListener('click', function() {
+                AppState.currentWordbook = 'default';
+                saveToLocalStorage();
+                switchView('browse');
+            });
+            
+            // 练习错词
+            document.getElementById('practice-errors').addEventListener('click', function() {
+                if (AppState.errors.length === 0) {
+                    alert('暂无错题可练习');
+                    return;
+                }
+                
+                // 切换到听写界面
+                switchView('dictation');
+                
+                // 设置听写单词为错词
+                AppState.dictationWords = AppState.errors.map(error => ({
+                    word: error.word,
+                    phonetic: error.phonetic,
+                    meaning: error.meaning,
+                    example: error.example,
+                    mastered: false
+                }));
+                
+                AppState.currentDictationIndex = 0;
+                AppState.isDictationActive = true;
+                
+                // 更新界面
+                setTimeout(() => {
+                    document.getElementById('dictation-test').classList.remove('hidden');
+                    document.getElementById('start-dictation').disabled = true;
+                    document.getElementById('pause-dictation').disabled = false;
+                    
+                    showNextWord();
+                }, 100);
+            });
+            
+            // 清空错题
+            document.getElementById('clear-errors').addEventListener('click', function() {
+                if (confirm('确定要清空所有错题记录吗？')) {
+                    AppState.errors = [];
+                    saveToLocalStorage();
+                    renderReviewView();
+                }
+            });
+            
+            // 保存设置
+            document.getElementById('save-settings').addEventListener('click', function() {
+                AppState.dictationSettings.pronunciation = document.getElementById('default-pronunciation').value;
+                saveToLocalStorage();
+                alert('设置已保存');
+            });
+            
+            // 快捷键支持
+            document.addEventListener('keydown', function(e) {
+                // 只有在听写界面时才启用快捷键
+                if (AppState.currentView !== 'dictation' || !AppState.isDictationActive) return;
+                
+                switch (e.key) {
+                    case ' ':
+                        e.preventDefault();
+                        speakCurrentWord();
+                        break;
+                    case 'Tab':
+                        e.preventDefault();
+                        const modeSelect = document.getElementById('dictation-mode');
+                        const modes = ['word-only', 'word-meaning', 'meaning-only'];
+                        const currentIndex = modes.indexOf(modeSelect.value);
+                        modeSelect.value = modes[(currentIndex + 1) % modes.length];
+                        showNextWord();
+                        break;
+                    case 'Escape':
+                        e.preventDefault();
+                        endDictation();
+                        break;
+                }
+            });
+            
+            // 自动保存
+            setInterval(saveToLocalStorage, 5 * 60 * 1000); // 每5分钟自动保存
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
